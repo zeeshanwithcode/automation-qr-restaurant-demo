@@ -1,0 +1,44 @@
+name: Deploy Production (Manual Approval Required)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_release:
+        description: 'Type DEPLOY_PRODUCTION to confirm'
+        required: true
+
+jobs:
+  production-gate:
+    name: Production Verification & Approval Gate
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Verify confirmation input
+        if: inputs.confirm_release != 'DEPLOY_PRODUCTION'
+        run: |
+          echo "Release confirmation mismatch. Aborting."
+          exit 1
+
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run Backend Test Suite
+        working-directory: server
+        env:
+          NODE_ENV: test
+          RAZORPAY_MODE: mock
+        run: npm ci && npm test
+
+      - name: Build Production Frontend
+        working-directory: client
+        env:
+          VITE_API_BASE_URL: ${{ vars.PROD_API_BASE_URL }}
+        run: npm ci && npm run build
+
+      - name: Production Deploy Hook
+        run: |
+          echo "Production gate passed with explicit approval. Trigger Render/Railway & Vercel production hooks."

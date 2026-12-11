@@ -1,0 +1,37 @@
+{
+  "name": "restaurant-automation-server",
+  "version": "1.0.0",
+  "description": "Backend API for Restaurant Automation System (Demo) - Phase 1",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node seeds/seedData.js",
+    "seed:owner": "node seeds/seedOwner.js",
+    "generate-qr": "node utils/generateTableQRs.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "argon2": "^0.45.2",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jszip": "^3.10.2",
+    "mongoose": "^8.9.5",
+    "morgan": "^1.10.0",
+    "otplib": "^13.6.0",
+    "qrcode": "^1.5.4",
+    "razorpay": "^2.9.8",
+    "socket.io": "^4.8.4",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^10.1.4",
+    "socket.io-client": "^4.8.4",
+    "supertest": "^7.0.0"
+  }
+}

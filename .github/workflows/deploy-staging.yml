@@ -1,0 +1,34 @@
+name: Deploy Staging
+
+on:
+  workflow_dispatch:
+
+jobs:
+  verify-and-deploy-staging:
+    name: Verify & Deploy to Staging
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run Backend Tests
+        working-directory: server
+        env:
+          NODE_ENV: test
+          RAZORPAY_MODE: mock
+        run: npm ci && npm test
+
+      - name: Build Frontend for Staging
+        working-directory: client
+        env:
+          VITE_API_BASE_URL: ${{ vars.STAGING_API_BASE_URL }}
+        run: npm ci && npm run build
+
+      - name: Staging Deploy Hook
+        run: |
+          echo "Staging build verified. Trigger your hosting provider deploy hook (e.g. Render/Vercel) via repository secrets."
