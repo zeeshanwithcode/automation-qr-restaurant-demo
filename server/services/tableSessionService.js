@@ -31,13 +31,16 @@ export const getOrCreateActiveSessionForTable = async (table) => {
 
   if (!session) {
     // Check if there is an unresolved EXPIRED_PENDING_PAYMENT session on this table
-    const unresolved = await TableSession.findOne({
+    const unresolvedList = await TableSession.find({
       table: table._id,
       status: 'EXPIRED_PENDING_PAYMENT',
-    }).lean();
+    }).select('_id');
 
-    if (unresolved) {
-      return { session: null, blockedUnresolved: true };
+    for (const candidate of unresolvedList) {
+      const recalculated = await recalculateTableSession(candidate._id, { emit: false });
+      if (recalculated?.status === 'EXPIRED_PENDING_PAYMENT' && recalculated.outstandingBalancePaise > 0) {
+        return { session: null, blockedUnresolved: true };
+      }
     }
 
     session = await TableSession.create({
@@ -102,7 +105,11 @@ export const recalculateTableSession = async (sessionIdOrToken, { emit = true } 
   const allOrdersServed =
     orders.length > 0 && orders.every((o) => o.orderStatus === 'served');
 
-  if (totalOrderAmountPaise > 0 && outstandingBalancePaise === 0) {
+  if (session.status === 'EXPIRED_PENDING_PAYMENT' && outstandingBalancePaise === 0) {
+    session.status = 'CLOSED';
+    session.closedAt = session.closedAt || new Date();
+    session.expiredReason = session.expiredReason || 'settled_and_served';
+  } else if (totalOrderAmountPaise > 0 && outstandingBalancePaise === 0) {
     if (allOrdersServed) {
       session.status = 'CLOSED';
       session.closedAt = session.closedAt || new Date();
