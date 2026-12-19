@@ -10,7 +10,22 @@ import { generateTableToken } from '../utils/tokenGenerator.js';
 import { logAuditEvent } from '../services/auditService.js';
 import { env } from '../config/env.js';
 
-const buildTableMenuUrl = (qrToken) => `${env.clientUrl.replace(/\/$/, '')}/menu/${qrToken}`;
+const resolveClientBaseUrl = (req) => {
+  const allowed = (process.env.CLIENT_URL || env.clientUrl || '')
+    .split(',')
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter((o) => Boolean(o) && o !== '*');
+
+  const rawOrigin = String(req?.headers?.origin || '').trim().replace(/\/+$/, '');
+  if (rawOrigin && allowed.includes(rawOrigin) && !/localhost|127\.0\.0\.1/i.test(rawOrigin)) {
+    return rawOrigin;
+  }
+
+  const publicOrigin = allowed.find((o) => !/localhost|127\.0\.0\.1/i.test(o));
+  return publicOrigin || allowed[0] || 'http://localhost:5173';
+};
+
+const buildTableMenuUrl = (qrToken, req) => `${resolveClientBaseUrl(req)}/menu/${qrToken}`;
 
 export const listAdminTables = asyncHandler(async (req, res) => {
   const { search = '' } = req.query;
@@ -24,7 +39,7 @@ export const listAdminTables = asyncHandler(async (req, res) => {
 
   const tablesWithQr = await Promise.all(
     tables.map(async (t) => {
-      const liveUrl = buildTableMenuUrl(t.qrToken);
+      const liveUrl = buildTableMenuUrl(t.qrToken, req);
       const qrDataUrl = await QRCode.toDataURL(liveUrl, {
         width: 240,
         margin: 2,
@@ -58,7 +73,7 @@ export const createAdminTable = asyncHandler(async (req, res) => {
   }
 
   const qrToken = generateTableToken();
-  const qrUrl = buildTableMenuUrl(qrToken);
+  const qrUrl = buildTableMenuUrl(qrToken, req);
 
   const table = await Table.create({
     tableNumber,
@@ -181,7 +196,7 @@ export const downloadTableQrPng = asyncHandler(async (req, res) => {
     throw new ApiError(404, 'Table not found.');
   }
 
-  const liveUrl = buildTableMenuUrl(table.qrToken);
+  const liveUrl = buildTableMenuUrl(table.qrToken, req);
   const pngBuffer = await QRCode.toBuffer(liveUrl, {
     width: 600,
     margin: 2,
@@ -193,7 +208,7 @@ export const downloadTableQrPng = asyncHandler(async (req, res) => {
   res.send(pngBuffer);
 });
 
-export const downloadAllTableQrsZip = asyncHandler(async (_req, res) => {
+export const downloadAllTableQrsZip = asyncHandler(async (req, res) => {
   const tables = await Table.find().sort({ tableNumber: 1 }).lean();
   if (tables.length === 0) {
     throw new ApiError(404, 'No tables found.');
@@ -206,7 +221,7 @@ export const downloadAllTableQrsZip = asyncHandler(async (_req, res) => {
   const cardsHtml = [];
 
   for (const table of tables) {
-    const liveUrl = buildTableMenuUrl(table.qrToken);
+    const liveUrl = buildTableMenuUrl(table.qrToken, req);
     const pngBuffer = await QRCode.toBuffer(liveUrl, {
       width: 600,
       margin: 2,
