@@ -31,5 +31,6 @@ Thumbs.db
 
 # Playwright E2E
 client/e2e/.e2e-state.json
+client/e2e/.qa-live-state.json
 client/playwright-report/
 client/test-results/

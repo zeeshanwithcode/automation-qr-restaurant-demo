@@ -29,9 +29,8 @@ export const env = {
     process.env.RESTAURANT_TAGLINE || 'Handcrafted Comfort Food, Served Fresh at Your Table',
   tableCount: parsePort(process.env.TABLE_COUNT, 5),
   sessionTimeoutMinutes: parsePort(process.env.SESSION_TIMEOUT_MINUTES, 120),
-  razorpayMode: VALID_RAZORPAY_MODES.includes((process.env.RAZORPAY_MODE || 'mock').toLowerCase())
-    ? (process.env.RAZORPAY_MODE || 'mock').toLowerCase()
-    : 'mock',
+  demoMode: parseBool(process.env.DEMO_MODE, false),
+  razorpayMode: (process.env.RAZORPAY_MODE || 'mock').toLowerCase(),
   razorpayKeyId: process.env.RAZORPAY_KEY_ID || '',
   razorpayKeySecret: process.env.RAZORPAY_KEY_SECRET || '',
   razorpayWebhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET || '',
@@ -43,6 +42,8 @@ export const env = {
 
 export const getPaymentConfigStatus = () => {
   const mode = (process.env.RAZORPAY_MODE || env.razorpayMode || 'mock').toLowerCase();
+  const demoMode = parseBool(process.env.DEMO_MODE, env.demoMode);
+  const currentNodeEnv = process.env.NODE_ENV || env.nodeEnv;
   const keyId = process.env.RAZORPAY_KEY_ID ?? env.razorpayKeyId;
   const keySecret = process.env.RAZORPAY_KEY_SECRET ?? env.razorpayKeySecret;
   const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET ?? env.razorpayWebhookSecret;
@@ -56,7 +57,13 @@ export const getPaymentConfigStatus = () => {
   let credentialsValid = true;
   let configError = null;
 
-  if (mode === 'test') {
+  if (!VALID_RAZORPAY_MODES.includes(mode)) {
+    credentialsValid = false;
+    configError = `Invalid RAZORPAY_MODE "${mode}". Must be one of: ${VALID_RAZORPAY_MODES.join(', ')}.`;
+  } else if (demoMode && mode !== 'mock') {
+    credentialsValid = false;
+    configError = 'Conflicting payment configuration: DEMO_MODE=true requires RAZORPAY_MODE=mock.';
+  } else if (mode === 'test') {
     if (!hasApiKeys) {
       credentialsValid = false;
       configError = 'RAZORPAY_MODE=test requires RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET.';
@@ -79,7 +86,9 @@ export const getPaymentConfigStatus = () => {
 
   return {
     mode,
+    demoMode,
     isMock: mode === 'mock',
+    mockAllowed: mode === 'mock' && (currentNodeEnv !== 'production' || demoMode),
     hasApiKeys,
     hasWebhookSecret,
     qrEnabled,
@@ -105,9 +114,36 @@ export const validateEnv = ({ requireMongo = true } = {}) => {
     throw new Error(`Invalid payment configuration: ${paymentCfg.configError}`);
   }
   const currentNodeEnv = process.env.NODE_ENV || env.nodeEnv;
-  if (currentNodeEnv === 'production' && paymentCfg.mode === 'mock') {
+  if (currentNodeEnv === 'production' && paymentCfg.mode === 'mock' && !paymentCfg.demoMode) {
     throw new Error(
-      'RAZORPAY_MODE=mock is forbidden in NODE_ENV=production. Configure RAZORPAY_MODE=test or live with valid credentials.'
+      'RAZORPAY_MODE=mock is forbidden in NODE_ENV=production unless DEMO_MODE=true is set. Configure RAZORPAY_MODE=test or live with valid credentials.'
     );
   }
+};
+
+const VALID_SAME_SITE = ['none', 'lax', 'strict'];
+
+export const getCookieOptions = ({ httpOnly = true, maxAgeMs } = {}) => {
+  const currentNodeEnv = process.env.NODE_ENV || env.nodeEnv;
+  const isProduction = currentNodeEnv === 'production';
+  const rawSameSite = (process.env.COOKIE_SAME_SITE || '').trim().toLowerCase();
+  const sameSite = VALID_SAME_SITE.includes(rawSameSite)
+    ? rawSameSite
+    : isProduction
+      ? 'none'
+      : 'lax';
+  const secure =
+    sameSite === 'none'
+      ? true
+      : process.env.COOKIE_SECURE !== undefined && process.env.COOKIE_SECURE !== ''
+        ? parseBool(process.env.COOKIE_SECURE, isProduction)
+        : isProduction;
+
+  return {
+    httpOnly,
+    sameSite,
+    secure,
+    path: '/',
+    ...(maxAgeMs ? { maxAge: maxAgeMs } : {}),
+  };
 };

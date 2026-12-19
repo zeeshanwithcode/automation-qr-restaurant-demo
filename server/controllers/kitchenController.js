@@ -4,7 +4,7 @@ import { Order } from '../models/Order.js';
 import { KitchenDevice } from '../models/KitchenDevice.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
-import { env } from '../config/env.js';
+import { getCookieOptions } from '../config/env.js';
 import { hashToken } from '../middleware/adminAuth.js';
 import { emitOrderStatusUpdated, KITCHEN_COOKIE_NAME } from '../services/socketService.js';
 import { recalculateTableSession } from '../services/tableSessionService.js';
@@ -68,13 +68,11 @@ export const pairKitchenDevice = asyncHandler(async (req, res) => {
   device.lastSeenAt = new Date();
   await device.save();
 
-  res.cookie(KITCHEN_COOKIE_NAME, rawDeviceToken, {
-    httpOnly: true,
-    sameSite: env.nodeEnv === 'production' ? 'strict' : 'lax',
-    secure: env.nodeEnv === 'production',
-    path: '/',
-    maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
-  });
+  res.cookie(
+    KITCHEN_COOKIE_NAME,
+    rawDeviceToken,
+    getCookieOptions({ httpOnly: true, maxAgeMs: 30 * 24 * 60 * 60 * 1000 })
+  );
 
   await logAuditEvent({
     action: 'kitchen.device_paired',

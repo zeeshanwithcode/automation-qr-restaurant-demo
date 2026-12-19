@@ -25,7 +25,7 @@ const getActiveProvider = () => {
   if (!cfg.credentialsValid) {
     throw new ApiError(503, cfg.configError || 'Invalid Razorpay configuration.');
   }
-  if (cfg.mode === 'mock') {
+  if (cfg.demoMode || cfg.mode === 'mock') {
     return { provider: mockPaymentProvider, cfg };
   }
   return { provider: razorpayProvider, cfg };
@@ -348,8 +348,8 @@ export const cancelPaymentAttempt = async ({ sessionToken, paymentId }) => {
 
 export const simulateMockPaymentOutcome = async ({ sessionToken, paymentId, outcome }) => {
   const cfg = getPaymentConfigStatus();
-  if (process.env.NODE_ENV === 'production' || cfg.mode !== 'mock') {
-    throw new ApiError(403, 'Mock payment simulation is only available in RAZORPAY_MODE=mock (non-production).');
+  if (!cfg.mockAllowed) {
+    throw new ApiError(403, 'Mock payment simulation is only available in RAZORPAY_MODE=mock (non-production or DEMO_MODE=true).');
   }
 
   const payment = await Payment.findOne({ paymentId, tableSessionToken: sessionToken });
@@ -486,6 +486,10 @@ export const createDynamicQrForSession = async ({ sessionToken, requestedAmountP
 };
 
 export const processDurableWebhook = async ({ rawBody, signature, eventId }) => {
+  const cfg = getPaymentConfigStatus();
+  if (cfg.demoMode || cfg.mode === 'mock') {
+    throw new ApiError(403, 'Razorpay webhook processing is disabled in DEMO_MODE / mock mode.');
+  }
   const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET || env.razorpayWebhookSecret || '';
   if (!webhookSecret) {
     throw new ApiError(503, 'Razorpay webhook secret is not configured.');

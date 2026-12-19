@@ -2,36 +2,36 @@
   {
     "tableNumber": "T01",
     "isActive": true,
-    "qrToken": "15957f77cc4dc4d7ead920ac6e2013b553ccb043acffdcf8",
-    "destinationUrl": "http://localhost:5173/menu/15957f77cc4dc4d7ead920ac6e2013b553ccb043acffdcf8",
+    "qrToken": "c97c5f5ca29a73f388a01ad0f7e4d00a86822c85e3feceae",
+    "destinationUrl": "http://localhost:5173/menu/c97c5f5ca29a73f388a01ad0f7e4d00a86822c85e3feceae",
     "qrImageFile": "C:\\Automation demo\\server\\seeds\\qr-codes\\T01.png"
   },
   {
     "tableNumber": "T02",
     "isActive": false,
-    "qrToken": "ccc193b61f8a9f281c094919c1d04aa317df664d63158e04",
-    "destinationUrl": "http://localhost:5173/menu/ccc193b61f8a9f281c094919c1d04aa317df664d63158e04",
+    "qrToken": "9b31ae2f712a11d078dea7e22763cae8210b6389e7ef3222",
+    "destinationUrl": "http://localhost:5173/menu/9b31ae2f712a11d078dea7e22763cae8210b6389e7ef3222",
     "qrImageFile": "C:\\Automation demo\\server\\seeds\\qr-codes\\T02.png"
   },
   {
     "tableNumber": "T03",
     "isActive": true,
-    "qrToken": "f0e491ce097e77c31669c7378a1bc8402e443f278aca62e7",
-    "destinationUrl": "http://localhost:5173/menu/f0e491ce097e77c31669c7378a1bc8402e443f278aca62e7",
+    "qrToken": "f19154e66186e556134be0f3c75ba3aaeedef2323219a0d2",
+    "destinationUrl": "http://localhost:5173/menu/f19154e66186e556134be0f3c75ba3aaeedef2323219a0d2",
     "qrImageFile": "C:\\Automation demo\\server\\seeds\\qr-codes\\T03.png"
   },
   {
     "tableNumber": "T04",
     "isActive": true,
-    "qrToken": "ffaa2ccba60fb944c377503a76ae044a1eab640b6bf0756f",
-    "destinationUrl": "http://localhost:5173/menu/ffaa2ccba60fb944c377503a76ae044a1eab640b6bf0756f",
+    "qrToken": "8a41ba01894385f6d46ebded49c49ce914cdde6180d0c426",
+    "destinationUrl": "http://localhost:5173/menu/8a41ba01894385f6d46ebded49c49ce914cdde6180d0c426",
     "qrImageFile": "C:\\Automation demo\\server\\seeds\\qr-codes\\T04.png"
   },
   {
     "tableNumber": "T05",
     "isActive": true,
-    "qrToken": "a10065bdc1889e64bf0156a0d7125f82338880715925d8dd",
-    "destinationUrl": "http://localhost:5173/menu/a10065bdc1889e64bf0156a0d7125f82338880715925d8dd",
+    "qrToken": "a53c83decf6189f53a8259b1a591ea0e152dc2d94e3965f6",
+    "destinationUrl": "http://localhost:5173/menu/a53c83decf6189f53a8259b1a591ea0e152dc2d94e3965f6",
     "qrImageFile": "C:\\Automation demo\\server\\seeds\\qr-codes\\T05.png"
   }
 ]

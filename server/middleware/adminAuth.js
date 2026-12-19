@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import { AdminSession } from '../models/AdminSession.js';
 import { Owner } from '../models/Owner.js';
 import { ApiError } from '../utils/ApiError.js';
-import { env } from '../config/env.js';
+import { getCookieOptions } from '../config/env.js';
 
 export const SESSION_COOKIE_NAME = 'demo_admin_sid';
 export const CSRF_COOKIE_NAME = 'demo_admin_csrf';
@@ -12,21 +12,11 @@ export const hashToken = (rawToken) =>
 
 export const generateSecureToken = () => crypto.randomBytes(32).toString('hex');
 
-export const getSessionCookieOptions = (maxAgeMs) => ({
-  httpOnly: true,
-  sameSite: env.nodeEnv === 'production' ? 'strict' : 'lax',
-  secure: env.nodeEnv === 'production',
-  path: '/',
-  ...(maxAgeMs ? { maxAge: maxAgeMs } : {}),
-});
+export const getSessionCookieOptions = (maxAgeMs) =>
+  getCookieOptions({ httpOnly: true, maxAgeMs });
 
-export const getCsrfCookieOptions = (maxAgeMs) => ({
-  httpOnly: false,
-  sameSite: env.nodeEnv === 'production' ? 'strict' : 'lax',
-  secure: env.nodeEnv === 'production',
-  path: '/',
-  ...(maxAgeMs ? { maxAge: maxAgeMs } : {}),
-});
+export const getCsrfCookieOptions = (maxAgeMs) =>
+  getCookieOptions({ httpOnly: false, maxAgeMs });
 
 export const requireOwnerAuth = async (req, _res, next) => {
   try {

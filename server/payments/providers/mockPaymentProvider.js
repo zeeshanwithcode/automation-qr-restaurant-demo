@@ -1,9 +1,11 @@
 import crypto from 'crypto';
 import QRCode from 'qrcode';
+import { getPaymentConfigStatus } from '../../config/env.js';
 import { ApiError } from '../../utils/ApiError.js';
 
 const ensureMockAllowed = () => {
-  if (process.env.NODE_ENV === 'production') {
+  const cfg = getPaymentConfigStatus();
+  if (!cfg.mockAllowed) {
     throw new ApiError(403, 'Mock payment provider is disabled in production.');
   }
 };

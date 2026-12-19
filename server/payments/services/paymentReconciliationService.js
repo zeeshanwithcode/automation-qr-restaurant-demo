@@ -32,6 +32,9 @@ export const reconcilePaymentStatus = async (paymentIdOrMongoId) => {
   }
 
   const cfg = getPaymentConfigStatus();
+  if (cfg.demoMode) {
+    return { reconciled: false, paymentStatus: payment.paymentStatus, message: 'Live Razorpay reconciliation is disabled in DEMO_MODE.' };
+  }
   if (!cfg.credentialsValid || !payment.razorpayPaymentId) {
     return { reconciled: false, paymentStatus: payment.paymentStatus, message: 'No provider payment ID available to fetch.' };
   }

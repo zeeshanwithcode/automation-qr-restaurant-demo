@@ -52,6 +52,9 @@ export const initiatePaymentRefund = async ({
   if (payment.isMock || payment.mode === 'mock') {
     providerResult = await mockPaymentProvider.createRefund({ amountPaise: refundAmount });
   } else {
+    if (cfg.demoMode || cfg.mode === 'mock') {
+      throw new ApiError(403, 'Real Razorpay refunds are disabled in DEMO_MODE / mock mode.');
+    }
     if (!cfg.credentialsValid) {
       throw new ApiError(503, cfg.configError || 'Razorpay credentials not configured for refund.');
     }

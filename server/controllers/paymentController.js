@@ -16,8 +16,9 @@ export const getPublicPaymentConfig = asyncHandler(async (_req, res) => {
     success: true,
     data: {
       mode: cfg.mode,
+      demoMode: cfg.demoMode,
       isMock: cfg.isMock,
-      qrEnabled: cfg.isMock ? process.env.NODE_ENV !== 'production' : cfg.qrEnabled,
+      qrEnabled: cfg.isMock ? cfg.mockAllowed : cfg.qrEnabled,
       currency: cfg.currency,
       credentialsValid: cfg.credentialsValid,
       keyId: cfg.isMock ? '' : process.env.RAZORPAY_KEY_ID || '',

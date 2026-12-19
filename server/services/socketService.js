@@ -51,7 +51,10 @@ const verifyKitchenFromHandshake = async (socket, cookies) => {
 };
 
 export const initSocketServer = (httpServer) => {
-  const allowedOrigins = env.clientUrl.split(',').map((o) => o.trim()).filter(Boolean);
+  const allowedOrigins = (process.env.CLIENT_URL || env.clientUrl)
+    .split(',')
+    .map((o) => o.trim())
+    .filter((o) => Boolean(o) && o !== '*');
 
   ioInstance = new Server(httpServer, {
     cors: {

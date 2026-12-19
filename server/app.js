@@ -37,7 +37,10 @@ export const createApp = () => {
   app.use(structuredRequestLogger);
   app.use(helmet());
 
-  const allowedOrigins = env.clientUrl.split(',').map((o) => o.trim()).filter(Boolean);
+  const allowedOrigins = (process.env.CLIENT_URL || env.clientUrl)
+    .split(',')
+    .map((o) => o.trim())
+    .filter((o) => Boolean(o) && o !== '*');
   app.use(
     cors({
       origin: (origin, callback) => {
@@ -47,6 +50,8 @@ export const createApp = () => {
         return callback(new Error('Not allowed by CORS'));
       },
       credentials: true,
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'X-CSRF-Token', 'X-Kitchen-Token'],
     })
   );
 

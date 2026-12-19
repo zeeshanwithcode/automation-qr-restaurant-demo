@@ -14,6 +14,7 @@ export const getHealth = asyncHandler(async (_req, res) => {
     uptimeSeconds: Math.round(process.uptime()),
     paymentGateway: {
       mode: paymentCfg.mode,
+      demoMode: paymentCfg.demoMode,
       credentialsValid: paymentCfg.credentialsValid,
       qrEnabled: paymentCfg.qrEnabled,
     },

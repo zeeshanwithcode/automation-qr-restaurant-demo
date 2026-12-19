@@ -13,6 +13,9 @@ const getClient = () => {
   if (customClientOverride) return customClientOverride;
 
   const cfg = getPaymentConfigStatus();
+  if (cfg.demoMode) {
+    throw new ApiError(403, 'Real Razorpay API calls are disabled in DEMO_MODE.');
+  }
   if (!cfg.credentialsValid || cfg.mode === 'mock') {
     throw new ApiError(
       503,

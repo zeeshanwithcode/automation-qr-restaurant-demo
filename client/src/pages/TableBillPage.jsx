@@ -113,9 +113,9 @@ export const TableBillPage = () => {
         clientRequestId: clientReqIdRef.current,
       });
 
-      // Mock Mode (dev-only simulation, clearly labelled DEMO PAYMENT)
+      // Mock Mode (allowed in dev or hosted DEMO_MODE=true, clearly labelled DEMO PAYMENT)
       if (orderPayload.isMock) {
-        if (!import.meta.env.DEV) {
+        if (!import.meta.env.DEV && !paymentConfig?.demoMode) {
           setPaymentError('Demo mock payments are disabled in production builds.');
           setPaying(false);
           return;
